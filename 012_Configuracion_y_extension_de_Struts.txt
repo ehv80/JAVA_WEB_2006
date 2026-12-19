@@ -903,7 +903,7 @@ los archivos de configuración, se interpretan, etc.
 
 En general, no vamos a necesitar extender a ActionServlet a no ser que queramos interactuar directamente 
 con elementos propios de Struts en profundidad. Si necesitamos agregar funcionalidad al iniciar la aplicación,
-podemos usar un plug-in y para funcionalida en la ejecución, extendemos a RequestProcessor. Si nos encontramos
+podemos usar un plug-in y para funcionalidad en la ejecución, extendemos a RequestProcessor. Si nos encontramos
 con una situación en que necesitamos agregar la funcionalidad sí o sí en ActionServlet, podemos extender la 
 clase e invocarla directamente desde el archivo Configuracion/WEB-INF/web.xml; recordemos que ActionServlet no deja de ser un servlet.
 
