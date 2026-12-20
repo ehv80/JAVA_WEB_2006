@@ -1,0 +1,22 @@
+<!-- Ejemplo de configuración de un filtro -->
+
+<filter>
+    <!-- El nombre del filtro -->
+    <filter-name>Primer Filtro</filter-name>
+    <!-- La clase que implementa el filtro -->
+    <filter-class>PrimerFiltro</filter-class>
+
+    <!--Parámetros de inicialización del filtro -->
+    <init-param>
+        <param-name>parametro1</param-name>
+        <param-value>xyz</param-value>
+    </init-param>
+
+    <init-param>
+        <param-name>parametro2</param-name>
+        <param-value>50</param-value>
+    </init-param>
+</filter>
+
+
+

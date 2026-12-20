@@ -41,3 +41,22 @@ creando una cadena de filtros que se ejecutan antes de llamarse al Servlet en s�
 Figura 1. Asociación entre filtros y Servlets.
 
 Cear filtros
+El proceso de crear filtros puede separarse en dos partes:
+
+1. Desarrollar el filtro y las clases necesarias.
+2. Asociar el filtro a los recursos.
+
+Configurar filtros
+Veamos primero cómo configurar un filtro, para luego usar algunas opciones de configuración en su 
+programación.
+
+La configuración de los filtros se realiza en el archivo: "ServletFilters/WEB-INF/web.xml".
+Como primera medida debemos declarar el filtro. Usando el elemento <filter> declaramos una instancia del 
+filtro. Cada elemento <filter> instancia un objeto del tipo especificado; si queremos un filtro en varios 
+lugares, por lo general no debemos declararlo más de una vez. Veamos un ejemplo:
+
+Contenido del archivo "ServletFilters/WEB-INF/web.xml":
+
+"
+
+"
