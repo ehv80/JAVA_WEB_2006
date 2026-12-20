@@ -1,0 +1,20 @@
+PROGRAMACIÓN WEB JAVA
+
+CAPÍTULO 10
+
+Servlets Filters
+
+En este capítulo trataremos sobre Servlets Filters. Qué son, para qué sirven, en qué nos pueden ayudar.
+Cómo configurarlos y programarlos.
+
+QUÉ SON Y PARA QUÉ SIRVEN
+
+Los Servlets Filters son componentes de software que, asociados a direcciones web, nos permiten interceptar
+tanto el pedido como la respuesta para realizar acciones acordes. Por lo general, un filtro no crea la 
+respuesta al pedido sinó que simplemente la modifica o realiza operaciones sobre ella o el pedido que la 
+generó.
+
+Los filtros, que si bien son llamados así, veremos que no necesariamente filtran datos o información, son 
+útiles para realizar tareas recurrentes, como ser:
+
+· Seguridad:
