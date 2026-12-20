@@ -18,5 +18,46 @@
     </init-param>
 </filter>
 
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Primer Filtro</filter-name>
+    
+    <!-- El nombre del servlet al que se aplicará el filtro -->
+    <servlet-name>UnServlet</servlet-name>
+</filter-mapping>
 
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Segundo Filtro</filter-name>
+    
+    <!-- La URL a la que se aplicará el filtro -->
+    <url-pattern>/*</url-pattern>
+</filter-mapping>
 
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Filtro Struts</filter-name>
+    
+    <!-- La URL a la que se aplicará el filtro -->
+    <url-pattern>*.do</url-pattern>
+</filter-mapping>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Filtro Seguridad</filter-name>
+    
+    <!-- La URL a la que se aplicará el filtro -->
+    <url-pattern>/*</url-pattern>
+    <dispatcher>FORWARD</dispatcher>
+    <dispatcher>REQUEST</dispatcher>
+    <dispatcher>INCLUDE</dispatcher>
+</filter-mapping>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Filtro Error</filter-name>
+    
+    <!-- La URL a la que se aplicará el filtro -->
+    <url-pattern>/*</url-pattern>
+    <dispatcher>ERROR</dispatcher>
+</filter-mapping>

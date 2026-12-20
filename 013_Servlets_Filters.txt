@@ -58,5 +58,334 @@ lugares, por lo general no debemos declararlo más de una vez. Veamos un ejemplo
 Contenido del archivo "ServletFilters/WEB-INF/web.xml":
 
 "
+<filter>
+    <!-- El nombre del filtro -->
+    <filter-name>Primer Filtro</filter-name>
+    <!-- La clase que implementa el filtro -->
+    <filter-class>PrimerFiltro</filter-class>
+
+    <!--Parámetros de inicialización del filtro -->
+    <init-param>
+        <param-name>parametro1</param-name>
+        <param-value>xyz</param-value>
+    </init-param>
+
+    <init-param>
+        <param-name>parametro2</param-name>
+        <param-value>50</param-value>
+    </init-param>
+</filter>
+"
+---
+Nota: MODULARIDAD: Los filtros agregan modularidad a la aplicación, concentrando funcionalidad que puede
+abarcar varias acciones en un solo lugar. Además, el hecho de poder configurarlos y/o activarlos o 
+desactivarlos desde un archivo de configuración ayuda a empaquetar funcionalidades sin necesidad de 
+modificar el código.
+---
+
+El elmento filter-name especifica el nombre del filtro que será usado luego para asociarlo a recursos. 
+Este nombre debería ser único en la aplicación.
+
+El elemento filter-class: define la clase a instanciar, que debe impelementar la interfaz 
+javax.servlet.Filter y proveer un constructor que no tome argumentos.
+
+El elemento init-param: al igual que en la definición de los servlets, define un parámetro que será
+pasado al filtro al inicializarse. Con estos elementos podemos configurar nuestro filtro con parámetros 
+según lo necesitemos.
+
+Los filtros por sí solos no tienen funcionalidad deben ser asociados a servlets mediante el uso del elemento filter-mapping, veamos un ejemplo:
+Contenido del archivo: "ServletFilters/WEB-INF/web.xml"
 
 "
+<filter>
+    <!-- El nombre del filtro -->
+    <filter-name>Primer Filtro</filter-name>
+    <!-- La clase que implementa el filtro -->
+    <filter-class>PrimerFiltro</filter-class>
+
+    <!--Parámetros de inicialización del filtro -->
+    <init-param>
+        <param-name>parametro1</param-name>
+        <param-value>xyz</param-value>
+    </init-param>
+
+    <init-param>
+        <param-name>parametro2</param-name>
+        <param-value>50</param-value>
+    </init-param>
+</filter>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Primer Filtro</filter-name>
+    
+    <!-- El nombre del servlet al que se aplicará el filtro -->
+    <servlet-name>UnServlet</servlet-name>
+</filter-mapping>
+"
+
+El elemento filter-mapping define una asociación entre un filtro y uno o más recursos. 
+En el ejemplo vemos que el filtro de nombre Primer Filtro está asociado al Servlet 
+de nombre UnServlet. Estos nombres son los correspondientes a los nombres de un filtro y 
+un Servlet que deben existir en el descriptor. Según esta asociación, cada vez que se invoque al 
+Servlet UnServlet, se invocará a su vez al fitro asociado: Primer Filtro.
+
+También podemos asociar un filtro a un conjunto de recursos, usando el elemento url-pattern,
+como en el siguiente ejemplo:
+
+Contenido del archivo: "ServletFilters/WEB-INF/web.xml"
+
+"
+<!-- Ejemplo de configuración de un filtro -->
+
+<filter>
+    <!-- El nombre del filtro -->
+    <filter-name>Primer Filtro</filter-name>
+    <!-- La clase que implementa el filtro -->
+    <filter-class>PrimerFiltro</filter-class>
+
+    <!--Parámetros de inicialización del filtro -->
+    <init-param>
+        <param-name>parametro1</param-name>
+        <param-value>xyz</param-value>
+    </init-param>
+
+    <init-param>
+        <param-name>parametro2</param-name>
+        <param-value>50</param-value>
+    </init-param>
+</filter>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Primer Filtro</filter-name>
+    
+    <!-- El nombre del servlet al que se aplicará el filtro -->
+    <servlet-name>UnServlet</servlet-name>
+</filter-mapping>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Segundo Filtro</filter-name>
+    
+    <!-- La URL a la que se aplicará el filtro -->
+    <url-pattern>/*</url-pattern>
+</filter-mapping>
+
+
+"
+
+Este ejemplo asocia el filtro de nombre Segundo Filtro a todos los pedidos. 
+Si quisiéramos crear un filtro que se aplique a todos los pedidos que van a ser manejados por
+Struts, podríamos hacerlo de la siguiente forma, asumiendo que el patrón *.do es el declarado en la
+asociación entre Servlets y pedidos para el ActionServlet de Struts:
+
+Contenido del archivo: "ServletFilters/WEB-INF/web.xml"
+
+"
+<!-- Ejemplo de configuración de un filtro -->
+
+<filter>
+    <!-- El nombre del filtro -->
+    <filter-name>Primer Filtro</filter-name>
+    <!-- La clase que implementa el filtro -->
+    <filter-class>PrimerFiltro</filter-class>
+
+    <!--Parámetros de inicialización del filtro -->
+    <init-param>
+        <param-name>parametro1</param-name>
+        <param-value>xyz</param-value>
+    </init-param>
+
+    <init-param>
+        <param-name>parametro2</param-name>
+        <param-value>50</param-value>
+    </init-param>
+</filter>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Primer Filtro</filter-name>
+    
+    <!-- El nombre del servlet al que se aplicará el filtro -->
+    <servlet-name>UnServlet</servlet-name>
+</filter-mapping>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Segundo Filtro</filter-name>
+    
+    <!-- La URL a la que se aplicará el filtro -->
+    <url-pattern>/*</url-pattern>
+</filter-mapping>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Filtro Struts</filter-name>
+    
+    <!-- La URL a la que se aplicará el filtro -->
+    <url-pattern>*.do</url-pattern>
+</filter-mapping>
+
+
+"
+
+Por defecto, un filtro es invocado solamente cuando se realiza un pedido a la direccción 
+a la que está asociado. También podemos configurar un filtro para que se ejecute en otros contextos.
+El elemento dispatcher indica a qué tipo de pedido el filtro será ejecutado. Sus valores posibles son:
+
+REQUEST: el pedido fue efectuado directamente por el cliente (valor por defecto).
+
+FORWARD: el pedido fue redirigido desde otro recurso.
+
+INCLUDE: el pedido es resultado de una inclusión desde otro recurso.
+
+ERROR: el pedido es resultado de una redirección al haber ocurrido un error (típicamente el resultado de 
+una página JSP que define una página de error).
+
+Veamos algundos ejemplos:
+
+Contenido del archivo: "ServletFilters/WEB-INF/web.xml"
+
+"
+<!-- Ejemplo de configuración de un filtro -->
+
+<filter>
+    <!-- El nombre del filtro -->
+    <filter-name>Primer Filtro</filter-name>
+    <!-- La clase que implementa el filtro -->
+    <filter-class>PrimerFiltro</filter-class>
+
+    <!--Parámetros de inicialización del filtro -->
+    <init-param>
+        <param-name>parametro1</param-name>
+        <param-value>xyz</param-value>
+    </init-param>
+
+    <init-param>
+        <param-name>parametro2</param-name>
+        <param-value>50</param-value>
+    </init-param>
+</filter>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Primer Filtro</filter-name>
+    
+    <!-- El nombre del servlet al que se aplicará el filtro -->
+    <servlet-name>UnServlet</servlet-name>
+</filter-mapping>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Segundo Filtro</filter-name>
+    
+    <!-- La URL a la que se aplicará el filtro -->
+    <url-pattern>/*</url-pattern>
+</filter-mapping>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Filtro Struts</filter-name>
+    
+    <!-- La URL a la que se aplicará el filtro -->
+    <url-pattern>*.do</url-pattern>
+</filter-mapping>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Filtro Seguridad</filter-name>
+    
+    <!-- La URL a la que se aplicará el filtro -->
+    <url-pattern>/*</url-pattern>
+    <dispatcher>FORWARD</dispatcher>
+    <dispatcher>REQUEST</dispatcher>
+    <dispatcher>INCLUDE</dispatcher>
+</filter-mapping>
+
+"
+
+---
+Nota: FILTRO DE ERROR
+Una buena idea es declarar un filtro que responda solamente a errores, y hacer una auditoría
+y grabar un registro sobre lo ocurrido. Luego podremos fácilmente, viendo el registro, hacer 
+un relevamiento del error corregido.
+---
+
+Este filtro "Filtro Seguridad" es asociado a todas las direcciones web y para todos los tipos de 
+pedido directo, de redirección y de inclusión.
+
+Veamos otro ejemplo, un "Filtro Error"
+
+Contenido del archivo: "ServletFilters/WEB-INF/web.xml"
+
+"
+<!-- Ejemplo de configuración de un filtro -->
+
+<filter>
+    <!-- El nombre del filtro -->
+    <filter-name>Primer Filtro</filter-name>
+    <!-- La clase que implementa el filtro -->
+    <filter-class>PrimerFiltro</filter-class>
+
+    <!--Parámetros de inicialización del filtro -->
+    <init-param>
+        <param-name>parametro1</param-name>
+        <param-value>xyz</param-value>
+    </init-param>
+
+    <init-param>
+        <param-name>parametro2</param-name>
+        <param-value>50</param-value>
+    </init-param>
+</filter>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Primer Filtro</filter-name>
+    
+    <!-- El nombre del servlet al que se aplicará el filtro -->
+    <servlet-name>UnServlet</servlet-name>
+</filter-mapping>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Segundo Filtro</filter-name>
+    
+    <!-- La URL a la que se aplicará el filtro -->
+    <url-pattern>/*</url-pattern>
+</filter-mapping>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Filtro Struts</filter-name>
+    
+    <!-- La URL a la que se aplicará el filtro -->
+    <url-pattern>*.do</url-pattern>
+</filter-mapping>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Filtro Seguridad</filter-name>
+    
+    <!-- La URL a la que se aplicará el filtro -->
+    <url-pattern>/*</url-pattern>
+    <dispatcher>FORWARD</dispatcher>
+    <dispatcher>REQUEST</dispatcher>
+    <dispatcher>INCLUDE</dispatcher>
+</filter-mapping>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Filtro Error</filter-name>
+    
+    <!-- La URL a la que se aplicará el filtro -->
+    <url-pattern>/*</url-pattern>
+    <dispatcher>ERROR</dispatcher>
+</filter-mapping>
+
+"
+
+Este filtro es ejecutado solamente al ocurrir un error en la aplicación.
+
+Desarrollar el filtro
