@@ -17,4 +17,27 @@ generó.
 Los filtros, que si bien son llamados así, veremos que no necesariamente filtran datos o información, son 
 útiles para realizar tareas recurrentes, como ser:
 
-· Seguridad:
+· Seguridad: un filtro revisa si el pedido está autorizado y, en caso negativo, lo bloquea o redirige.
+
+· Auditoría: un filtro que lleve un registro de las veces que determinado recurso fue accedido, puede tomar 
+el tiempo que tardó en procesarse, etc.
+
+· Conversión: un filtro que transforme una respuesta genérica a un formato concreto.
+
+· Encriptación: un filtro que encripte la información que es recibida o enviada de y al cliente.
+
+· Compresión: un filtro que comprima la información enviada al cliente para ahorrar ancho de banda.
+
+· Disparador: un filtro que, al accederse a determinado recurso, dispare un evento.
+
+Un filtro puede estar asociado con cero o más pedidos, y un pedido puede tener asociados cero o más filtros, 
+creando una cadena de filtros que se ejecutan antes de llamarse al Servlet en sí.
+
+( Filtro ) ----/\--------------/  \------------------------- [ Servlet ]
+              ( Filtro )      /    \
+---------------\/------------/      \----------------------- [ Servlet ]
+----------------------------( Filtro )---------------------- [ Servlet ]
+
+Figura 1. Asociación entre filtros y Servlets.
+
+Cear filtros
