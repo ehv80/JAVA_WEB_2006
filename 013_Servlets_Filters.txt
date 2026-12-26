@@ -389,3 +389,115 @@ Contenido del archivo: "ServletFilters/WEB-INF/web.xml"
 Este filtro es ejecutado solamente al ocurrir un error en la aplicación.
 
 Desarrollar el filtro
+Para crear el Filtro simplemente tenemos que desarrollar una clase que implemente la Interfaz 
+javax.servlet.Filter. Esta Interfaz define tres métodos:
+
+void init(FilterConfig filterConfig) throws ServletException
+
+void destroy()
+
+void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+throws IOException, ServletException
+
+El método init es llamado una sola vez cuando se inicia el servidor y se instancia la clase. 
+En este método debemos inicializar los recursos necesarios para el funcionamiento del filtro. 
+La Interfaz FilterConfig provee información sobre la configuración del filtro. Sus métodos son:
+
+/* Devuelve el nombre del filtro como fue definido en el descriptor. */
+String getFilterName()
+
+/* Devuelve el valor del parámetro de inicialización de nombre param. 
+Si el valor no existe devolverá null. */
+String getInitParameter(String param)
+
+/* Devuelve una enumeración con todos los nombres de los parámetros que el filtro tiene configurados. */
+Enumeration getInitParameterNames()
+
+/* Devuelve el contexto en el que el filtro está siendo ejecutado. */ 
+ServletContext getServletContext()
+
+Notemos que el método init declara arrojar la excepción ServletException. Si un filtro arroja una excepción 
+de este tipo al inicializarse, el servidor no lo agregará a la lista de filtros disponibles. Esto puede pasar
+si un parámetro necesario no fue provisto, es incorrecto, etc. Una variante es arrojar una excepción de tipo UnavailableException. Esta excepción extiende ServletException y sirve para inidicar que el recurso (en este caso, el filtro) no está disponible pero además podemos proveerle al servidor información acerca de si la no 
+disponibilidad es temporal o permanente. Si el problema es temporal, el servidor podría reintentar la carga del filtro. Supongamos un filtro que necesite una conexión a una base de datos y que sepamos de antemano que 
+la base de datos se inicializa junto con el servidor web y toma cierto tiempo en cargarse. Podría darse el caso de que el filtro fuera inicializado antes de que la base de datos estuviera disponible; sin embargo, no queremos que el filtro no sea cargado, sinó que simplemente debemos esperar a que la base esté cargada para 
+poder inicializar el filtro. En este caso arrojaremos una excepción UnavailableException indicando que el 
+error es temporal, e indicando a su vez un tiempo estimado para que el servidor reintente la carga.
+
+Veamos un bosquejo de código que ejemplifique este caso:
+
+Contenido del Archivo: ServletFilters/WEB-INF/src/FiltroBaseDatos.java 
+"
+//package ServletFilters.WEB-INF.src;
+
+import java.io.IOException;
+import java.sql.Connection;
+import java.sql.SQLException;
+
+//import javax.servlet.Filter;
+import jakarta.servlet.Filter;
+
+//import javax.servlet.FilterChain;
+import jakarta.servlet.FilterChain;
+
+//import javax.servlet.FilterConfig;
+import jakarta.servlet.FilterConfig;
+
+//import javax.servlet.ServletException;
+import jakarta.servlet.ServletException;
+
+//import javax.servlet.ServletRequest;
+import jakarta.servlet.ServletRequest;
+
+//import javax.servlet.ServletResponse;
+import jakarta.servlet.ServletResponse;
+
+//import javax.servlet.UnavailableException;
+import jakarta.servlet.UnavailableException;
+
+public class FiltroBaseDatos implements Filter {
+
+    private Connection conn = null;
+
+    @Override
+    public void init(FilterConfig fc) throws ServletException {
+        // Abrimos la conexion a la base de datos y la guardamos en el contexto de la
+        // aplicacion
+        conn = (Connection) fc.getServletContext().getAttribute("conn");
+        if (conn == null) {
+            /*
+             * La conexión no está disponible aún, arrojamos una excepción indicando
+             * que queremos esperar 5 segundos
+             */
+            throw new UnavailableException("Conexión a la base de datos no disponible", 5);
+        }
+    }
+
+    @Override
+    public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
+            throws IOException, ServletException {
+        try {
+            if (conn.isClosed()) {
+                throw new UnavailableException("No hay conexion a la base de datos");
+            }
+        } catch (SQLException e) {
+            throw new ServletException("Error al comprobar la conexion a la base de datos", e);
+        }
+        req.setAttribute("conexión", conn);
+        chain.doFilter(req, res);
+    }
+
+    @Override
+    public void destroy() {
+        try {
+            if (conn != null && !conn.isClosed()) {
+                conn.close();
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+}
+
+"
