@@ -501,3 +501,103 @@ public class FiltroBaseDatos implements Filter {
 }
 
 "
+
+El método destroy es llamado cuando el filtro está siendo desechado por el servidor (por lo general
+cuando es finalizado). 
+
+El método doFilter es llamado cada vez que el filtro es invocado, es donde el filtro ejecuta su lógica.
+
+Vemos que el método doFilter toma tres parámetros: el pedido que inició la ejecución, la respuesta 
+y un objeto del tipo FilterChain.
+
+Antes de seguir, analicemos un poco más el funcionamiento de los filtros. A un filtro podemos imaginarlo
+como una capa de funcionalidad entre el cliente y el servidor. El filtro es invocado antes de que el pedido
+llegue al recurso requerido (una página JSP, un Servlet, una página HTML, una imagen, etc.) y luego de que 
+el resultado del recurso llegue al cliente. La Figura 2 explica este proceso:
+
+            [ Cliente ]
+            |         .
+            |        /|\
+           \|/        |
+    pedido  ·         |  respuesta
+            [ Filtro 1 ]
+            |          .
+           \|/        /|\
+            ·          |
+            [ Filtro 2 ]
+            |          .
+           \|/        /|\
+            ·          |
+            [ Filtro 3 ]
+            |          .
+           \|/        /|\
+            ·          |
+            [  Recurso ]
+
+Figura 2. Un filtro actúa antes y después de que el pedido acceda al recurso solicitado.
+
+La Figura 2 puede malinterpretarse y dar a entender que el filtro es invocado dos veces, 
+antes y después del recurso solicitado. Esto no es así, sinó que el filtro ejecuta cierto 
+código antes y otro cierto código después. Y aquí es donde entra en juego el objeto FilterChain. 
+Esta Interfaz define solamente un método:
+
+void doFilter(ServletRequest request, ServletResponse response)
+
+Este método, llamado desde un filtro, hace que el próximo filtro de la cadena sea ejecutado.
+Si el filtro llamador es el último filtro de la cadena, entonces se entrega el control al recurso solicitado.
+Veamos un esqueleto del código de un filtro:
+
+Contenido del archivo: ServletFilters/WEB-INF/src/PrimerFiltro.java 
+
+"
+//package ServletFilters.WEB-INF.src;
+
+import java.io.IOException;
+
+//import javax.servlet.Filter;
+import jakarta.servlet.Filter;
+
+//import javax.servlet.FilterChain;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.FilterConfig;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+
+public class PrimerFiltro implements Filter {
+
+    @Override
+    public void init(FilterConfig fc) throws ServletException {
+        // Código de inicialización del filtro
+    }
+
+    @Override
+    public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
+            throws IOException, ServletException {
+        // Código de filtrado antes de acceder al recurso solicitado
+
+        // Invocamos al resto de los filtros y últimamente al recurso solicitado
+        chain.doFilter(req, res);
+
+        // Código de filtrado después de acceder al recurso solicitado
+    }
+
+    @Override
+    public void destroy() {
+        // Código de destrucción del filtro aquí
+    }
+
+}
+
+"
+
+Como vemos, el filtro cierto código, llama a la cadena de filtros para que se ejecuten y luego,
+cuando la respuesta vuelve al cliente, ejecuta otro código.
+
+Un filtro puede perfectamente no invocar a la cadena de filtros subsiguiente, lo que efectivamente hará
+ que el pedido nunca llegue al destino final. Un ejemplo clásico de este comportamiento es un filtro de 
+ seguridad. El filtro primeramente comprueba las credenciales del pedido, y si no está autorizado a 
+ realizar la operación, bloquea el pedido y, por ejemplo, lo redirige a una página donde puede ingresar
+ su nombre de ususario y contraseña.
+
+ 
