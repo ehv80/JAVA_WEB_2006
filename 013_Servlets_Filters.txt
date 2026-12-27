@@ -595,9 +595,148 @@ Como vemos, el filtro cierto código, llama a la cadena de filtros para que se e
 cuando la respuesta vuelve al cliente, ejecuta otro código.
 
 Un filtro puede perfectamente no invocar a la cadena de filtros subsiguiente, lo que efectivamente hará
- que el pedido nunca llegue al destino final. Un ejemplo clásico de este comportamiento es un filtro de 
- seguridad. El filtro primeramente comprueba las credenciales del pedido, y si no está autorizado a 
- realizar la operación, bloquea el pedido y, por ejemplo, lo redirige a una página donde puede ingresar
- su nombre de ususario y contraseña.
+que el pedido nunca llegue al destino final. Un ejemplo clásico de este comportamiento es un filtro de 
+seguridad. El filtro primeramente comprueba las credenciales del pedido, y si no está autorizado a 
+realizar la operación, bloquea el pedido y, por ejemplo, lo redirige a una página donde puede ingresar
+su nombre de ususario y contraseña.
 
- 
+Un primer filtro
+Vamos a realizar un sencillo filtro como primer ejemplo. Este filtro sirve para medir el tiempo que 
+toma procesar cada pedido. El filtro simplemente registra el momento actual, invoca a la cadena de filtros y 
+luego calcula el tiempo transcurrido y lo registra. Primeramente, configuraremos el filtro en el archivo 
+ServletFilters/WEB-INF/web.xml. Definimos el filtro y lo asociamos a todos los pedidos:
+
+Contenido del archivo: ServletFilters/WEB-INF/web.xml
+
+"
+<!-- Ejemplo de configuración de un filtro -->
+
+<filter>
+    <!-- El nombre del filtro -->
+    <filter-name>Primer Filtro</filter-name>
+    <!-- La clase que implementa el filtro -->
+    <filter-class>PrimerFiltro</filter-class>
+
+    <!--Parámetros de inicialización del filtro -->
+    <init-param>
+        <param-name>parametro1</param-name>
+        <param-value>xyz</param-value>
+    </init-param>
+
+    <init-param>
+        <param-name>parametro2</param-name>
+        <param-value>50</param-value>
+    </init-param>
+</filter>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Primer Filtro</filter-name>
+    
+    <!-- El nombre del servlet al que se aplicará el filtro -->
+    <servlet-name>UnServlet</servlet-name>
+</filter-mapping>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Segundo Filtro</filter-name>
+    
+    <!-- La URL a la que se aplicará el filtro -->
+    <url-pattern>/*</url-pattern>
+</filter-mapping>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Filtro Struts</filter-name>
+    
+    <!-- La URL a la que se aplicará el filtro -->
+    <url-pattern>*.do</url-pattern>
+</filter-mapping>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Filtro Seguridad</filter-name>
+    
+    <!-- La URL a la que se aplicará el filtro -->
+    <url-pattern>/*</url-pattern>
+    <dispatcher>FORWARD</dispatcher>
+    <dispatcher>REQUEST</dispatcher>
+    <dispatcher>INCLUDE</dispatcher>
+</filter-mapping>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Filtro Error</filter-name>
+    
+    <!-- La URL a la que se aplicará el filtro -->
+    <url-pattern>/*</url-pattern>
+    <dispatcher>ERROR</dispatcher>
+</filter-mapping>
+
+<filter>
+    <!-- El nombre del filtro -->
+    <filter-name>Cronometro</filter-name>
+    <!-- La clase que implementa el filtro -->
+    <filter-class>FiltroCronometro</filter-class>
+</filter>
+
+<filter-mapping>
+    <!-- El nombre del filtro -->
+    <filter-name>Cronometro</filter-name>
+    
+    <!-- La URL a la que se aplicará el filtro -->
+    <url-pattern>/*</url-pattern>
+</filter-mapping>
+
+"
+
+Veamos ahora el código del filtro:
+Contenido del archivo: ServletFilters/WEB-INF/src/FiltroCronometro.java
+
+"
+//package ServletFilters.WEB-INF.src;
+
+import java.io.IOException;
+
+//import javax.servlet.Filter;
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.FilterConfig;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
+public class FiltroCronometro implements Filter {
+    private static final Log log = LogFactory.getLog(FiltroCronometro.class);
+
+    @Override
+    public void init(FilterConfig filterConfig) throws ServletException {
+        log.info("Inicializando el filtro Cronometro");
+    }
+
+    @Override
+    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+            throws IOException, ServletException {
+        long startTime = System.currentTimeMillis();
+        log.info("Iniciando procesamiento del filtro Cronómetro");
+        // Que el filtro continúe con la cadena de filtros y el procesamiento del
+        // servlet
+        // (el pedido siga su camino)
+        chain.doFilter(request, response);
+        long endTime = System.currentTimeMillis();
+        // Registramos el tiempo transcurrido en el procesamiento del filtro
+        log.debug("Finalizando procesamiento del filtro Cronómetro. Tiempo transcurrido: " + (endTime - startTime)
+                + " ms");
+    }
+
+    @Override
+    public void destroy() {
+        log.info("Destruyendo el filtro Cronometro");
+    }
+}
+
+"
+
